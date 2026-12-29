@@ -1,0 +1,146 @@
+@font-face {
+    font-family: Lucide;
+    src: url(lucide.woff2) format('woff2');
+}
+html.welcoming {
+    font: 16px "Bahnschrift", "Arial Narrow", "Segoe UI", Arial, sans-serif;
+}
+.welcoming body { background: transparent; }
+.welcoming main, .welcoming aside, .welcome[hidden] { display: none; }
+.welcome button { font-family: inherit; padding: 1px 6px; outline: none; }
+.welcome button:disabled { opacity: 1; }
+.welcome {
+	position: fixed;
+	inset: 0;
+	z-index: 5;
+	display: grid;
+	place-items: center;
+	padding: 2rem;
+	color: #fff;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 220ms ease;
+}
+
+.welcome::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(180deg, rgba(6, 8, 11, 0.46) 0, rgba(6, 8, 11, 0.12) 44%, rgba(6, 8, 11, 0.7) 100%),
+		linear-gradient(90deg, rgba(8, 12, 17, 0.62), rgba(8, 12, 17, 0.04) 45%, rgba(8, 12, 17, 0.42));
+	pointer-events: none;
+}
+
+.welcome.is-visible {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.welcome__content {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	gap: 1.15rem;
+	transform: translateY(-1.2rem);
+}
+
+.welcome__logo {
+	display: grid;
+	place-items: center;
+	width: clamp(5.5rem, 9vw, 8rem);
+	height: clamp(5.5rem, 9vw, 8rem);
+	border: 2px solid rgba(255, 255, 255, 0.18);
+	border-radius: 50%;
+	background: rgba(8, 12, 17, 0.78);
+	color: var(--accent);
+	font: clamp(3rem, 5vw, 4.5rem)/1 Lucide;
+	box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.35);
+	overflow: hidden;
+}
+
+.welcome__title {
+	max-width: min(42rem, calc(100vw - 3rem));
+	font-size: clamp(2.1rem, 5vw, 5rem);
+	font-weight: 900;
+	line-height: 0.95;
+	text-align: center;
+	text-shadow: 0 0.5rem 1.8rem rgba(0, 0, 0, 0.48);
+}
+
+.welcome__play {
+	position: relative;
+	isolation: isolate;
+	grid-column: 1;
+	grid-row: 3;
+	min-width: min(22rem, calc(100vw - 2rem));
+	height: 3.65rem;
+	border: 1px solid rgba(255, 255, 255, 0.24);
+	border-radius: 4px;
+	background: rgba(8, 12, 17, 0.82);
+	color: #fff;
+	cursor: pointer;
+	font-size: 0.96rem;
+	font-weight: 900;
+	letter-spacing: 0;
+	box-shadow: 0 0.85rem 2.2rem rgba(0, 0, 0, 0.28);
+}
+
+.welcome__play:hover,
+.welcome__play:focus-visible {
+	border-color: var(--accent);
+}
+
+.welcome__play:hover::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--accent);
+	opacity: 0.12;
+	pointer-events: none;
+}
+
+.welcome__play.is-loading,
+.welcome__play:disabled {
+	visibility: hidden;
+	pointer-events: none;
+	animation: none;
+}
+
+.welcome__loading-text {
+	grid-column: 1;
+	grid-row: 3;
+	display: grid;
+	place-items: center;
+	min-width: min(22rem, calc(100vw - 2rem));
+	height: 3.65rem;
+	color: rgba(255, 255, 255, 0.88);
+	font-size: 1rem;
+	font-weight: 900;
+	line-height: 1;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	text-shadow: 0 0.5rem 1.8rem rgba(0, 0, 0, 0.48);
+	animation: welcomeLoadingPulse 1.1s ease-in-out infinite;
+}
+
+.welcome__loading-text.is-visible {
+	opacity: 1;
+	visibility: visible;
+}
+
+@keyframes welcomeLoadingPulse {
+	0%,
+	100% {
+		opacity: 0.78;
+	}
+
+	50% {
+		opacity: 1;
+	}
+}
+
+.welcome__account-message { font-size: .92rem; line-height: 1.35; visibility: hidden; }

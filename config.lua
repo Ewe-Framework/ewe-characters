@@ -16,8 +16,8 @@ Config.CustomizationLocation = vector4(-1037.71, -2737.87, 20.17, 329.0)
 
 -- World Settings
 -- Each setting stays frozen during selection and creation. Set it to false to follow the server.
-Config.Weather = 'THUNDER'
-Config.Time = {Hour = 0, Minute = 0}
+Config.Weather = 'CLEAR'
+Config.Time = {Hour = 10, Minute = 0}
 Config.Date = {Day = 1, Month = 1, Year = 2026}
 
 -- Spawn Settings

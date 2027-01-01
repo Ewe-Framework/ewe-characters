@@ -1,6 +1,7 @@
 exports['ewe-core']:SetMaxCharacterSlots(Config.MaxCharacterSlots)
 exports['ewe-core']:SetSpawnLocations(Config.SpawnLocations)
 exports['ewe-core']:SetCreationClothingBlacklist(Config.BlacklistedClothing)
+exports['ewe-core']:SetCreationOutfits(Config.CustomizeOnCreation,Config.CreationOutfits)
 
 -- Bucket overrides freeze by default. Omitted fields follow the shared world.
 local preset={}

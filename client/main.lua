@@ -150,7 +150,8 @@ local function open(rows,slots,fields,options)
         end
     end
     active,models,angle=true,options,0.0
-    payload={type='open',rows=rows,slots=slots,fields=fields,accent=Config.PrimaryColour}
+    payload={type='open',rows=rows,slots=slots,fields=fields,accent=Config.PrimaryColour,
+        outfits=not Config.CustomizeOnCreation and Config.CreationOutfits or nil}
     if browser then
         exports['ewe-core']:ClaimSelector()
         hideRadar()

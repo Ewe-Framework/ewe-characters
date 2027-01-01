@@ -12,6 +12,13 @@ Config.WelcomeCamera = vector4(1139.9087, -540.9499, 65.4993, 143.8360)
 
 -- Character Settings
 Config.MaxCharacterSlots = 4 -- Maximum characters per account (1 to 65535)
+-- When false, skip the editor and use these overrides on top of ewe-core's
+-- AppearanceDefaults. Style numbers start at zero. Blacklists still apply.
+Config.CustomizeOnCreation = true
+Config.CreationOutfits = {
+    male   = {top=0, arms=0, shirt=15, pants=1, shoes=1},
+    female = {top=0, arms=0, shirt=15, pants=1, shoes=1},
+}
 Config.CustomizationLocation = vector4(-1037.71, -2737.87, 20.17, 329.0)
 
 -- World Settings

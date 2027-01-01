@@ -18,7 +18,7 @@ function setLocale(data){
     rotationHint.textContent='\u2194  '+text('ROTATE')
     setCountries(language)
 }
-let rows,slots,fields,selected,identity,look,step,tab,drag,busy,previous
+let rows,slots,fields,selected,identity,look,step,tab,drag,busy,previous,outfits
 const button=(id,text,style='')=>'<button type="button" data-action="'+id+'" class="'+style+'">'+text+'</button>'
 const item=(id,mark,title,detail,active)=>button(id,'<i>'+mark+'</i><div>'+esc(title)+'<small>'+esc(detail)+'</small></div>','item '+(active?'chosen':''))
 const name=c=>c.identity.first+' '+c.identity.last
@@ -35,22 +35,27 @@ function preview(){
     send({action:'preview',appearance:look,focus:closeUp?'face':'body',requestOptions:step==='edit'&&!catalogue})
 }
 function frame(title,content,actions='',subtitle=tr('SELECTION')){
-    const progress=['identity','edit','review'].indexOf(step)
-    const status=progress<0?subtitle:'<div class="steps" aria-label="'+tr('STEP',{step:progress+1,total:3})+'">'+
-        [0,1,2].map(i=>'<span class="'+(i<=progress?'filled':'')+'"></span>').join('')+
-        '<b>0'+(progress+1)+'</b> / 03</div>'
+    const steps=outfits?['identity','review']:['identity','edit','review']
+    const progress=steps.indexOf(step)
+    const status=progress<0?subtitle:'<div class="steps" aria-label="'+tr('STEP',{step:progress+1,total:steps.length})+'">'+
+        steps.map((_,i)=>'<span class="'+(i<=progress?'filled':'')+'"></span>').join('')+
+        '<b>0'+(progress+1)+'</b> / 0'+steps.length+'</div>'
     main.innerHTML='<header><strong>ewe<em>.</em></strong>'+status+'</header><section><h1>'+title+'</h1>'+content+
       '<div id="error" role="alert"></div>'+(actions?'<footer>'+actions+'</footer>':'')+'</section>'
     main.scrollTop=0
     preview()
 }
-function draft(){
-    look={}
+function defaultLook(){
+    const look={}
     for(const f of fields){
         look[f.key]=f.default
         if(f.texture)look[f.texture]=0
         if(f.opacity)look[f.opacity]=100
     }
+    return look
+}
+function draft(){
+    look=defaultLook()
     catalogue=null
     groupIndex=1
     identity={gender:'Male'}
@@ -67,13 +72,13 @@ function show(page){
     const back=button('back',tr('BACK'))
     if(page==='select'){
         look=selected?.appearance
-        let list=rows.map(c=>item('pick'+c.id,String(c.slot).padStart(2,'0'),name(c),text('CHARACTER_DETAIL',{job:c.title,hours:Math.floor(c.playtime/3600)}),c===selected)).join('')
+        let list=rows.map(c=>item('pick'+c.id,String(c.slot).padStart(2,'0'),name(c),text('CHARACTER_DETAIL',{hours:Math.floor(c.playtime/3600)}),c===selected)).join('')
         if(rows.length<slots) list+=item('new','＋',text('CREATE'),text(slots-rows.length===1?'SLOT_AVAILABLE':'SLOTS_AVAILABLE',{count:slots-rows.length}))
         frame(tr('SELECT_CHARACTER'),list,selected?button('delete',tr('DELETE'),'danger')+button('continue',tr('CONTINUE'),'primary'):'',tr('CHARACTER_COUNT',{count:rows.length,total:slots}))
     }else if(page==='delete'){
         frame(tr('DELETE_TITLE'),'<p>'+tr('DELETE_MESSAGE',{name:name(selected)})+'</p>',back+button('remove',tr('DELETE_CONFIRM'),'danger'))
     }else if(page==='identity'){
-        frame(tr('IDENTITY'),identityForm(identity),back+button('next',tr('CUSTOMISE'),'primary'))
+        frame(tr('IDENTITY'),identityForm(identity),back+button('next',tr(outfits?'REVIEW':'CUSTOMISE'),'primary'))
         bindIdentity(main.querySelector('form'),identity)
     }else if(page==='edit'){
         frame(tr('APPEARANCE'),appearanceForm(),back+button('review',tr('REVIEW'),'primary'))
@@ -137,6 +142,10 @@ main.onclick=e=>{
         if(!form.reportValidity())return
         identity=Object.fromEntries(new FormData(form))
         const model=identity.gender.toLowerCase()
+        if(outfits){
+            look={...defaultLook(),...outfits[model],model}
+            return show('review')
+        }
         if(model!==look.model){
             catalogue=null
             tab=0
@@ -149,7 +158,7 @@ main.onclick=e=>{
     if(id.startsWith('tab')){tab=Number(id.slice(3));groupIndex=1;show('edit')}
     if(id.startsWith('group')){groupIndex=Number(id.slice(5));show('edit')}
     if(id==='review'||id==='delete')show(id)
-    if(id==='back')show(({review:'edit',edit:'identity'})[step]||'select')
+    if(id==='back')show(({review:outfits?'identity':'edit',edit:'identity'})[step]||'select')
     if(id==='remove')commit({action:'delete',id:selected.id})
     if(id==='save'){previous=rows.map(c=>c.id);commit({action:'create',identity,appearance:look})}
     if(id==='continue')show('spawn')
@@ -176,6 +185,7 @@ window.onmessage=({data:d})=>{
     document.documentElement.style.setProperty('--accent',d.accent)
     rows=Array.isArray(d.rows)?d.rows:[]
     slots=d.slots
+    outfits=d.outfits
     fields=d.fields.map(f=>({...f,label:strings['FIELD_'+localeKey(f.key)]??f.label}))
     const created=previous&&rows.find(c=>!previous.includes(c.id))
     previous=null
